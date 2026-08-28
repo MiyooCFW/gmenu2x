@@ -146,6 +146,13 @@ You can pass useful variables (which can be treated as arguments for cmd) before
 - **[selFileFull]** - this is a shortcut value that means [selFile][selExt]  
 - **[selFullPath]** - this is a shortcut value that means [selPath][selFile][selExt]  
 
+## Manuals
+Your custom app can have manual attached to it with pre-extension `.man` e.g. "readme.man.txt", if there is no ManualPath specified in Link configuration then frontend will try to look for it in order:
+- `<linktitle>.man.txt`
+- `<filename>.man.txt`
+- `<imagename>.man.png`
+- `<dirtitle>.man.txt`
+
 ## How to have images previews in Selector Browser
 
 * Select the link you want to edit and press "MENU";

@@ -142,6 +142,7 @@ const string LinkApp::searchManual() {
 	string linktitle = base_name(file, true);
 	linktitle = dname + linktitle + ".man.txt";
 
+//TODO: this works only after restart gmenu2x, also dirtitle fails if exec is in subdir?
 	if (file_exists(linktitle)) return linktitle;
 	if (file_exists(filename)) return filename;
 	if (file_exists(imagename)) return imagename;
