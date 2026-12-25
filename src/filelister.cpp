@@ -52,7 +52,7 @@ void FileLister::browse(bool dirup) {
 		//string dirname = dir_name(path);
 		if (dirup) path = dir_name(path);
 		//INFO("browse() path=%s dirname=%s", path.c_str(), dirname.c_str());
-		int i = 0, n = scandir(path.c_str(), &dptr, NULL, alphasort);
+		int i = -1, n = scandir(path.c_str(), &dptr, NULL, alphasort);
 
 		if (n < 0) {
 			ERROR("scandir(%s)", path.c_str());
