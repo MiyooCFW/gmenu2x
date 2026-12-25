@@ -24,6 +24,7 @@ Dialog(gmenu2x, title, description, icon) {
 }
 
 bool BrowseDialog::exec() {
+	delete this->bg;
 	this->bg = new Surface(gmenu2x->bg); // needed to redraw on child screen return
 
 	Surface *iconGoUp = gmenu2x->sc["skin:imgs/go-up.png"];
@@ -212,6 +213,7 @@ bool BrowseDialog::exec() {
 				return false; // close only if preview is empty or not running AutoStart.
 			preview = "";
 		} else if (gmenu2x->input[MANUAL] && !gmenu2x->input[MODIFIER]) {
+			if (fileCount() == 0) continue;
 			alphanum_timer = SDL_AddTimer(1500, hideAlphaNum, (void*)false);
 			selected = (rand() % fileCount()) + dirCount();
 			preview = getPreview(selected);
