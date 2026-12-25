@@ -34,6 +34,8 @@ void TextDialog::preProcess() {
 	uint32_t i = 0;
 	string row;
 
+	rawText = strreplace(rawText, "\r", "");
+	rawText = strreplace(rawText, "\t", "    ");
 	split(text, rawText, "\n");
 
 	while (i < text.size()) {
