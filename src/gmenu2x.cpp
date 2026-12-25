@@ -2334,14 +2334,8 @@ void GMenu2X::editLink() {
 		if (oldSection != newSection) {
 			vector<string>::const_iterator newSectionIndex = find(menu->getSections().begin(), menu->getSections().end(), newSection);
 			if (newSectionIndex == menu->getSections().end()) return;
-			string newFileName = "sections/" + newSection + "/" + linkTitle;
-			uint32_t x = 2;
-			while (file_exists(newFileName)) {
-				string id = "";
-				stringstream ss; ss << x; ss >> id;
-				newFileName = "sections/" + newSection + "/" + linkTitle + id;
-				x++;
-			}
+			string linkFile = base_name(menu->selLinkApp()->getFile());
+			string newFileName = unique_filename("sections/" + newSection + "/" + base_name(linkFile, true), file_ext(linkFile));
 			rename(menu->selLinkApp()->getFile().c_str(), newFileName.c_str());
 			menu->selLinkApp()->renameFile(newFileName);
 
