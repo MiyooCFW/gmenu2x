@@ -494,6 +494,7 @@ void LinkApp::launch(const string &selectedFile, string dir) {
 	} else
 #endif
 	{
+		gmenu2x->sc.clear(); // free cached images while the app is running
 		gmenu2x->quit(false);
 		// execle("/bin/sh", "/bin/sh", "-c", command.c_str(), NULL, environ);
 		pid_t son = fork();
