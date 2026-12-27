@@ -331,6 +331,7 @@ bool LinkApp::save() {
 		if (backdrop != "")			f << "backdrop="		<< backdrop			<< endl;
 		if (terminal)				f << "terminal=true"						<< endl;
 		f.close();
+		edited = false;
 		return true;
 	}
 
