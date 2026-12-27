@@ -34,9 +34,13 @@ void TextDialog::preProcess() {
 	uint32_t i = 0;
 	string row;
 
-	rawText = strreplace(rawText, "\r", "");
-	rawText = strreplace(rawText, "\t", "    ");
-	split(text, rawText, "\n");
+	// split into rows, dropping CR and expanding TAB
+	text.assign(1, "");
+	for (string::size_type c = 0; c < rawText.size(); c++) {
+		if (rawText[c] == '\n') text.push_back("");
+		else if (rawText[c] == '\t') text.back() += "    ";
+		else if (rawText[c] != '\r') text.back() += rawText[c];
+	}
 
 	while (i < text.size()) {
 		//clean this row
