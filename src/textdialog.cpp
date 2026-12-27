@@ -34,7 +34,8 @@ void TextDialog::preProcess() {
 	uint32_t i = 0;
 	string row;
 
-	// split into rows, dropping CR and expanding TAB
+	// in loop -> split into rows, dropping CR and expanding TAB (NOTE: this omits txt stream in TerminalDialog buff split)
+
 	text.assign(1, "");
 	for (string::size_type c = 0; c < rawText.size(); c++) {
 		if (rawText[c] == '\n') text.push_back("");
