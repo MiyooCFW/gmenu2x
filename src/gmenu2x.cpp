@@ -23,6 +23,8 @@
 #include <fstream>
 #include <algorithm>
 #include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 #include <signal.h>
 
 #include <sys/ioctl.h>
@@ -2335,13 +2337,17 @@ void GMenu2X::editLink() {
 			vector<string>::const_iterator newSectionIndex = find(menu->getSections().begin(), menu->getSections().end(), newSection);
 			if (newSectionIndex == menu->getSections().end()) return;
 			string linkFile = base_name(menu->selLinkApp()->getFile());
-			string newFileName = unique_filename("sections/" + newSection + "/" + base_name(linkFile, true), file_ext(linkFile));
-			rename(menu->selLinkApp()->getFile().c_str(), newFileName.c_str());
-			menu->selLinkApp()->renameFile(newFileName);
+			string linkExt = file_ext(linkFile);
+			string newFileName = unique_filename("sections/" + newSection + "/" + linkFile.substr(0, linkFile.size() - linkExt.size()), linkExt);
+			if (rename(menu->selLinkApp()->getFile().c_str(), newFileName.c_str()) == 0) {
+				menu->selLinkApp()->renameFile(newFileName);
 
-			INFO("New section: (%i) %s", newSectionIndex - menu->getSections().begin(), newSection.c_str());
+				INFO("New section: (%i) %s", newSectionIndex - menu->getSections().begin(), newSection.c_str());
 
-			menu->linkChangeSection(menu->selLinkIndex(), menu->selSectionIndex(), newSectionIndex - menu->getSections().begin());
+				menu->linkChangeSection(menu->selLinkIndex(), menu->selSectionIndex(), newSectionIndex - menu->getSections().begin());
+			} else {
+				ERROR("Unable to move link to '%s': %s", newFileName.c_str(), strerror(errno));
+			}
 		}
 		menu->selLinkApp()->save();
 		sync();
