@@ -31,13 +31,13 @@ class FileLister;
 
 using std::string;
 
-// previews loaded by the browser, freed together with the dialog
+// previews loaded by the browser
 struct PreviewCache {
 	SurfaceCollection &sc;
 	vector<string> keys; // oldest first
 
 	PreviewCache(SurfaceCollection &sc) : sc(sc) {}
-	~PreviewCache() { trim(0); }
+	~PreviewCache() { trim(0); } // free cache, when dialog member dies
 
 	// keep the newest previews that fit in maxBytes, free the rest
 	void trim(uint32_t maxBytes);

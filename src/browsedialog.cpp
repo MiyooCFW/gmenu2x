@@ -57,6 +57,7 @@ bool BrowseDialog::exec() {
 	directoryEnter(path,false);
 
 	string preview = getPreview(selected);
+	// static PreviewCache previewCache(gmenu2x->sc);
 
 	// this->description = getFilter();
 
