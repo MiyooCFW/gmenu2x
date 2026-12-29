@@ -484,19 +484,19 @@ void Surface::softStretch(uint16_t w, uint16_t h, uint8_t scale_mode) {
 		if (dst_r <= src_r) h = w / src_r;
 	}
 
-	SDL_Surface* _src = SDL_ConvertSurface(raw, raw->format, raw->flags);
-	SDL_Surface* src = SDL_DisplayFormatAlpha(_src);
+	if (w < 1) w = 1;
+	if (h < 1) h = 1;
+	if (w == raw->w && h == raw->h) return;
 
+	if (raw->format->BytesPerPixel < 2) enableAlpha();
+
+	SDL_PixelFormat *fmt = raw->format;
+	SDL_Surface *dst = SDL_CreateRGBSurface(SDL_SWSURFACE, w, h, fmt->BitsPerPixel, fmt->Rmask, fmt->Gmask, fmt->Bmask, fmt->Amask);
+	if (dst == NULL) return;
+
+	SDL_SoftStretch(raw, NULL, dst, NULL);
 	SDL_FreeSurface(raw);
-
-	SDL_Surface* _raw = SDL_CreateRGBSurface(SDL_SWSURFACE, w, h, 16, 0, 0, 0, 0);
-	raw = SDL_DisplayFormatAlpha(_raw);
-
-	SDL_SoftStretch(src, NULL, raw, NULL);
-
-	SDL_FreeSurface(src);
-	SDL_FreeSurface(_src);
-	SDL_FreeSurface(_raw);
+	raw = dst;
 }
 
 // Changes a surface's alpha value, by altering per-pixel alpha if necessary.
