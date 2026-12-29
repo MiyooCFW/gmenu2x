@@ -17,8 +17,22 @@ uint32_t hideAlphaNum(uint32_t interval, void *param) {
 }
 
 
+#define PREVIEW_CACHE_SIZE (4 * 1024 * 1024)
+
+void PreviewCache::trim(uint32_t maxBytes) {
+	uint32_t bytes = 0, i = keys.size();
+	while (i > 0) {
+		Surface *s = sc.exists(keys[i - 1]) ? sc[keys[i - 1]] : NULL;
+		if (s != NULL && s->raw != NULL) bytes += s->raw->pitch * s->raw->h;
+		if (bytes >= maxBytes) break;
+		i--;
+	}
+	for (uint32_t k = 0; k < i; k++) sc.del(keys[k]);
+	keys.erase(keys.begin(), keys.begin() + i);
+}
+
 BrowseDialog::BrowseDialog(GMenu2X *gmenu2x, const string &title, const string &description, const string &icon):
-Dialog(gmenu2x, title, description, icon) {
+Dialog(gmenu2x, title, description, icon), previewCache(gmenu2x->sc) {
 	setPath(gmenu2x->confStr["homePath"]);
 	srand(SDL_GetTicks());
 }
@@ -44,6 +58,7 @@ bool BrowseDialog::exec() {
 	directoryEnter(path,false);
 
 	string preview = getPreview(selected);
+	// static PreviewCache previewCache(gmenu2x->sc);
 
 	// this->description = getFilter();
 
@@ -75,6 +90,12 @@ bool BrowseDialog::exec() {
 		}
 
 		this->description = path;
+
+		string previewKey = preview + (gmenu2x->skinConfStr["previewMode"] == "Backdrop" ? "" : "scaled");
+		if (!preview.empty() && preview != "#" && !gmenu2x->sc.exists(previewKey)) {
+			previewCache.trim(PREVIEW_CACHE_SIZE);
+			previewCache.keys.push_back(previewKey);
+		}
 
 		drawDialog(gmenu2x->s, true, true, preview);
 
@@ -112,7 +133,7 @@ bool BrowseDialog::exec() {
 			gmenu2x->allyTTS(getFileName(selected).c_str(), FAST_GAP_TTS, FAST_SPEED_TTS, 0);
 
 			if (gmenu2x->skinConfStr["previewMode"] != "Backdrop") {
-				Surface anim = new Surface(gmenu2x->s);
+				Surface anim(gmenu2x->s);
 				if (preview.empty() || preview == "#") { // hide preview
 					 while (animation > 0) {
 						animation -= gmenu2x->skinConfInt["previewWidth"] / 8;
@@ -162,9 +183,11 @@ bool BrowseDialog::exec() {
 
 		if (gmenu2x->input[UP] || gmenu2x->input.hatEvent(DUP) == DUP) {
 			selected--;
+			if (selected < 0) selected = this->size() - 1;
 			preview = getPreview(selected);
 		} else if (gmenu2x->input[DOWN] || gmenu2x->input.hatEvent(DDOWN) == DDOWN) {
 			selected++;
+			if (selected >= this->size()) selected = 0;
 			preview = getPreview(selected);
 		} else if (gmenu2x->input[LEFT] || gmenu2x->input.hatEvent(DLEFT) == DLEFT) {
 			selected -= numRows;
