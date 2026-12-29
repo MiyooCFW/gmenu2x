@@ -19,30 +19,20 @@ uint32_t hideAlphaNum(uint32_t interval, void *param) {
 
 #define PREVIEW_CACHE_SIZE (4 * 1024 * 1024)
 
-// previews loaded by the browser, freed when it closes
-struct PreviewCache {
-	SurfaceCollection &sc;
-	vector<string> keys; // oldest first
-
-	PreviewCache(SurfaceCollection &sc) : sc(sc) {}
-	~PreviewCache() { trim(0); }
-
-	// keep the newest previews that fit in maxBytes, free the rest
-	void trim(uint32_t maxBytes) {
-		uint32_t bytes = 0, i = keys.size();
-		while (i > 0) {
-			Surface *s = sc.exists(keys[i - 1]) ? sc[keys[i - 1]] : NULL;
-			if (s != NULL && s->raw != NULL) bytes += s->raw->pitch * s->raw->h;
-			if (bytes >= maxBytes) break;
-			i--;
-		}
-		for (uint32_t k = 0; k < i; k++) sc.del(keys[k]);
-		keys.erase(keys.begin(), keys.begin() + i);
+void PreviewCache::trim(uint32_t maxBytes) {
+	uint32_t bytes = 0, i = keys.size();
+	while (i > 0) {
+		Surface *s = sc.exists(keys[i - 1]) ? sc[keys[i - 1]] : NULL;
+		if (s != NULL && s->raw != NULL) bytes += s->raw->pitch * s->raw->h;
+		if (bytes >= maxBytes) break;
+		i--;
 	}
-};
+	for (uint32_t k = 0; k < i; k++) sc.del(keys[k]);
+	keys.erase(keys.begin(), keys.begin() + i);
+}
 
 BrowseDialog::BrowseDialog(GMenu2X *gmenu2x, const string &title, const string &description, const string &icon):
-Dialog(gmenu2x, title, description, icon) {
+Dialog(gmenu2x, title, description, icon), previewCache(gmenu2x->sc) {
 	setPath(gmenu2x->confStr["homePath"]);
 	srand(SDL_GetTicks());
 }
@@ -67,7 +57,6 @@ bool BrowseDialog::exec() {
 	directoryEnter(path,false);
 
 	string preview = getPreview(selected);
-	PreviewCache previewCache(gmenu2x->sc);
 
 	// this->description = getFilter();
 

@@ -31,6 +31,18 @@ class FileLister;
 
 using std::string;
 
+// previews loaded by the browser, freed together with the dialog
+struct PreviewCache {
+	SurfaceCollection &sc;
+	vector<string> keys; // oldest first
+
+	PreviewCache(SurfaceCollection &sc) : sc(sc) {}
+	~PreviewCache() { trim(0); }
+
+	// keep the newest previews that fit in maxBytes, free the rest
+	void trim(uint32_t maxBytes);
+};
+
 class BrowseDialog : protected Dialog, public FileLister {
 protected:
 	virtual void onChangeDir() {};
@@ -39,6 +51,7 @@ private:
 	bool ts_pressed;
 	virtual const std::string getPreview(uint32_t i = 0);
 	vector<int> browse_history;
+	PreviewCache previewCache;
 
 	void contextMenu();
 	void deleteFile();
