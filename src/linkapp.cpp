@@ -126,6 +126,8 @@ Link(gmenu2x, MakeDelegate(this, &LinkApp::run)), file(file) {
 	if (iconPath.empty()) iconPath = searchIcon();
 	if (manualPath.empty()) manualPath = searchManual();
 	if (backdropPath.empty()) backdropPath = searchBackdrop();
+
+	edited = false;
 }
 
 const string LinkApp::searchManual() {
@@ -330,6 +332,7 @@ bool LinkApp::save() {
 		if (backdrop != "")			f << "backdrop="		<< backdrop			<< endl;
 		if (terminal)				f << "terminal=true"						<< endl;
 		f.close();
+		edited = false;
 		return true;
 	}
 
@@ -540,7 +543,7 @@ void LinkApp::setManual(const string &manual) {
 }
 
 void LinkApp::setSelectorDir(const string &selectordir) {
-	edited = this->selectordir != selectordir;
+	edited = edited || this->selectordir != selectordir;
 	this->selectordir = selectordir;
 	// if (this->selectordir != "") this->selectordir = real_path(this->selectordir);
 }
@@ -571,7 +574,7 @@ void LinkApp::setSelectorScreens(const string &selectorscreens) {
 }
 
 void LinkApp::setSelectorElement(int i) {
-	edited = selectorelement != i;
+	edited = edited || selectorelement != i;
 	selectorelement = i;
 }
 

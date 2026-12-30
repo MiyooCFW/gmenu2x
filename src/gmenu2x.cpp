@@ -23,6 +23,8 @@
 #include <fstream>
 #include <algorithm>
 #include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 #include <signal.h>
 
 #include <sys/ioctl.h>
@@ -2334,20 +2336,18 @@ void GMenu2X::editLink() {
 		if (oldSection != newSection) {
 			vector<string>::const_iterator newSectionIndex = find(menu->getSections().begin(), menu->getSections().end(), newSection);
 			if (newSectionIndex == menu->getSections().end()) return;
-			string newFileName = "sections/" + newSection + "/" + linkTitle;
-			uint32_t x = 2;
-			while (file_exists(newFileName)) {
-				string id = "";
-				stringstream ss; ss << x; ss >> id;
-				newFileName = "sections/" + newSection + "/" + linkTitle + id;
-				x++;
+			string linkFile = base_name(menu->selLinkApp()->getFile());
+			string linkExt = file_ext(linkFile);
+			string newFileName = unique_filename("sections/" + newSection + "/" + linkFile.substr(0, linkFile.size() - linkExt.size()), linkExt);
+			if (rename(menu->selLinkApp()->getFile().c_str(), newFileName.c_str()) == 0) {
+				menu->selLinkApp()->renameFile(newFileName);
+
+				INFO("New section: (%i) %s", newSectionIndex - menu->getSections().begin(), newSection.c_str());
+
+				menu->linkChangeSection(menu->selLinkIndex(), menu->selSectionIndex(), newSectionIndex - menu->getSections().begin());
+			} else {
+				ERROR("Unable to move link to '%s': %s", newFileName.c_str(), strerror(errno));
 			}
-			rename(menu->selLinkApp()->getFile().c_str(), newFileName.c_str());
-			menu->selLinkApp()->renameFile(newFileName);
-
-			INFO("New section: (%i) %s", newSectionIndex - menu->getSections().begin(), newSection.c_str());
-
-			menu->linkChangeSection(menu->selLinkIndex(), menu->selSectionIndex(), newSectionIndex - menu->getSections().begin());
 		}
 		menu->selLinkApp()->save();
 		sync();
