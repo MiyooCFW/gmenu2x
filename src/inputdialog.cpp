@@ -139,7 +139,7 @@ bool InputDialog::exec() {
 	string readWarning = gmenu2x->tr["Entering Text Dialog editor, press B to exit"];
 	gmenu2x->allyTTS(readWarning.c_str(), MEDIUM_GAP_TTS, MEDIUM_SPEED_TTS, 1);
 
-	Surface *bg = new Surface(gmenu2x->s);
+	Surface bg(gmenu2x->s);
 
 	SDL_Rect box = {gmenu2x->listRect.x + 2, 0, gmenu2x->listRect.w - 4, gmenu2x->font->getHeight() + 4};
 	box.y = kbRect.y - box.h;
@@ -147,7 +147,7 @@ bool InputDialog::exec() {
 	uint32_t caretTick = 0, curTick;
 	bool caretOn = true;
 
-	bg->box(gmenu2x->bottomBarRect, (RGBAColor){0,0,0,255});
+	bg.box(gmenu2x->bottomBarRect, (RGBAColor){0,0,0,255});
 
 	gmenu2x->s->box(gmenu2x->bottomBarRect, gmenu2x->skinConfColors[COLOR_BOTTOM_BAR_BG]);
 
@@ -167,12 +167,12 @@ bool InputDialog::exec() {
 	}
 	int prevBarWidth = 0;
 	while (bottomBarWidth >= gmenu2x->w) {
-		bottomBarWidth = gmenu2x->drawButton(bg, "r", spaceChar) +
-						gmenu2x->drawButton(bg, "l", backspaceChar) +
-						gmenu2x->drawButton(bg, "y", shiftChar) +
-						gmenu2x->drawButton(bg, altBtn, altChar) +
-						gmenu2x->drawButton(bg, "start", saveChar) +
-						gmenu2x->drawButton(bg, "b", exitChar) - 30;
+		bottomBarWidth = gmenu2x->drawButton(&bg, "r", spaceChar) +
+						gmenu2x->drawButton(&bg, "l", backspaceChar) +
+						gmenu2x->drawButton(&bg, "y", shiftChar) +
+						gmenu2x->drawButton(&bg, altBtn, altChar) +
+						gmenu2x->drawButton(&bg, "start", saveChar) +
+						gmenu2x->drawButton(&bg, "b", exitChar) - 30;
 		if (bottomBarWidth >= prevBarWidth && prevBarWidth != 0) {
 			spaceChar = gmenu2x->tr["Space"]; 
 			backspaceChar = gmenu2x->tr["Backspace"];
@@ -186,21 +186,21 @@ bool InputDialog::exec() {
 		prevBarWidth = bottomBarWidth;
 	}
 
-	bg->box(gmenu2x->bottomBarRect, (RGBAColor){0,0,0,255});
+	bg.box(gmenu2x->bottomBarRect, (RGBAColor){0,0,0,255});
 
-	gmenu2x->drawButton(bg, "r", spaceChar,
-	gmenu2x->drawButton(bg, "l", backspaceChar,
-	gmenu2x->drawButton(bg, "y", shiftChar,
-	gmenu2x->drawButton(bg, altBtn, altChar,
-	gmenu2x->drawButton(bg, "start", saveChar,
-	gmenu2x->drawButton(bg, "b", exitChar
+	gmenu2x->drawButton(&bg, "r", spaceChar,
+	gmenu2x->drawButton(&bg, "l", backspaceChar,
+	gmenu2x->drawButton(&bg, "y", shiftChar,
+	gmenu2x->drawButton(&bg, altBtn, altChar,
+	gmenu2x->drawButton(&bg, "start", saveChar,
+	gmenu2x->drawButton(&bg, "b", exitChar
 	))))));
 
 	while (true) {
 		SDL_RemoveTimer(wakeUpTimer);
 		wakeUpTimer = SDL_AddTimer(500, gmenu2x->input.wakeUp, (void*)false);
 
-		bg->blit(gmenu2x->s,0,0);
+		bg.blit(gmenu2x->s,0,0);
 
 		gmenu2x->s->box(gmenu2x->listRect.x, box.y - 2, gmenu2x->listRect.w, box.h + 2, (RGBAColor){0,0,0,220});
 		gmenu2x->s->box(box, (RGBAColor){0x33,0x33,0x33,220});
@@ -293,11 +293,13 @@ bool InputDialog::exec() {
 }
 
 void InputDialog::backspace() {
+	if (input.empty()) return;
+
 	// check for utf8 characters
 	int utf8_bytes = 1;
 	int b = 0;
 	uint8_t c = 0;
-	for (uint8_t x = 1; x <= 4; x++) {
+	for (size_t x = 1; x <= 4 && x <= input.length(); x++) {
 		c = input[input.length() - x];
 		b = gmenu2x->font->utf8Code(c);
 		if (gmenu2x->font->utf8CodeLast(c)) {
@@ -310,6 +312,7 @@ void InputDialog::backspace() {
 			}
 		}
 	}
+	if (utf8_bytes > input.length()) utf8_bytes = input.length();
 	input = input.substr(0, input.length() - utf8_bytes);
 }
 
