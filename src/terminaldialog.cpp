@@ -55,14 +55,10 @@ void TerminalDialog::exec(string cmd) {
 
 	gmenu2x->allyTTS(gmenu2x->tr["Processing output."].c_str(), MEDIUM_GAP_TTS, MEDIUM_SPEED_TTS, 1);
 
-	text.assign(1, "");
+	text.clear();
 	while (!feof(pipe) && fgets(buffer, 128, pipe) != NULL) {
 		rawText += buffer;
-		for (char *c = buffer; *c; c++) {
-			if (*c == '\n') text.push_back("");
-			else if (*c == '\t') text.back() += "    ";
-			else if (*c != '\r') text.back() += *c;
-		}
+		appendRows(buffer);
 		lineWidth = drawText(&text, firstCol, -1, rowsPerPage);
 	}
 
