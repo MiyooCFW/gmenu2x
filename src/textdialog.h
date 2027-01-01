@@ -37,6 +37,7 @@ protected:
 	uint32_t rowsPerPage = 0;
 
 	int drawText(vector<string> *text, int32_t firstCol, int32_t firstRow, uint32_t rowsPerPage);
+	void appendRows(const string &data);
 
 public:
 	TextDialog(GMenu2X *gmenu2x, const string &title, const string &description, const string &icon, const string &backdrop = "");

@@ -30,7 +30,6 @@ TerminalDialog::TerminalDialog(GMenu2X *gmenu2x, const string &title, const stri
 TextDialog(gmenu2x, title, description, icon, backdrop) {}
 
 void TerminalDialog::exec(string cmd) {
-	string eol = "\n";
 	rowsPerPage = gmenu2x->listRect.h/gmenu2x->font->getHeight();
 
 	if (gmenu2x->sc[this->icon] == NULL)
@@ -42,10 +41,9 @@ void TerminalDialog::exec(string cmd) {
 
 	gmenu2x->s->flip();
 
-	if (file_exists("/usr/bin/script")) { // WARNING: this shell kills any bg process ran by it
+	if (file_exists("/usr/bin/script")) // WARNING: this shell kills any bg process ran by it
 		cmd = "/usr/bin/script -q -c " + cmdclean(cmd) + " /dev/null 2>&1";
-		eol = "\r\n";
-	} else
+	else
 		cmd = "/bin/sh -c " + cmdclean(cmd) + " 2>&1";
 
 	FILE* pipe = popen(cmd.c_str(), "r");
@@ -57,9 +55,10 @@ void TerminalDialog::exec(string cmd) {
 
 	gmenu2x->allyTTS(gmenu2x->tr["Processing output."].c_str(), MEDIUM_GAP_TTS, MEDIUM_SPEED_TTS, 1);
 
+	text.clear();
 	while (!feof(pipe) && fgets(buffer, 128, pipe) != NULL) {
 		rawText += buffer;
-		split(text, rawText, eol);
+		appendRows(buffer);
 		lineWidth = drawText(&text, firstCol, -1, rowsPerPage);
 	}
 

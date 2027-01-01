@@ -30,18 +30,22 @@ using namespace std;
 TextDialog::TextDialog(GMenu2X *gmenu2x, const string &title, const string &description, const string &icon, const string &backdrop):
 Dialog(gmenu2x, title, description, icon), backdrop(backdrop) {}
 
+// split into rows, dropping CR and expanding TAB
+void TextDialog::appendRows(const string &data) {
+	if (text.empty()) text.push_back("");
+	for (string::size_type c = 0; c < data.size(); c++) {
+		if (data[c] == '\n') text.push_back("");
+		else if (data[c] == '\t') text.back() += "    ";
+		else if (data[c] != '\r') text.back() += data[c];
+	}
+}
+
 void TextDialog::preProcess() {
 	uint32_t i = 0;
 	string row;
 
-	// in loop -> split into rows, dropping CR and expanding TAB (NOTE: this omits txt stream in TerminalDialog buff split)
-
-	text.assign(1, "");
-	for (string::size_type c = 0; c < rawText.size(); c++) {
-		if (rawText[c] == '\n') text.push_back("");
-		else if (rawText[c] == '\t') text.back() += "    ";
-		else if (rawText[c] != '\r') text.back() += rawText[c];
-	}
+	text.clear();
+	appendRows(rawText);
 
 	while (i < text.size()) {
 		//clean this row
